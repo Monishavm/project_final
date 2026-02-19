@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Ambulance Dashboard</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: white;
+        }
+
+        .header {
+            text-align: center;
+            padding: 22px;
+            font-size: 36px;
+            font-weight: bold;
+            color: #22c55e;
+        }
+
+        #alerts {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 40px;
+        }
+
+        .card {
+            width: 90%;
+            max-width: 720px;
+            background: #1e293b;
+            margin: 16px 0;
+            padding: 22px;
+            border-radius: 16px;
+            box-shadow: 0 0 25px rgba(0,0,0,0.6);
+        }
+
+        .card h3 {
+            margin: 0 0 12px;
+            color: #f87171;
+        }
+
+        .info {
+            margin: 8px 0;
+            font-size: 17px;
+        }
+
+        .taken {
+            color: #22c55e;
+            font-weight: bold;
+        }
+
+        .btn {
+            margin-top: 18px;
+            width: 100%;
+            padding: 16px;
+            font-size: 20px;
+            font-weight: bold;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #dc2626;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">🚑 AMBULANCE SOS</div>
+<div id="alerts"></div>
+
+<script>
+const ambulanceLoc = "11.081509,76.998339";
+
+const cameraCoords = {
+    "Highway Camera 1": "11.087373,77.007125",
+    "Highway Camera 2": "11.081272, 76.990964",
+    "Highway Camera 3": "11.087214, 76.996284"
+};
+
+function loadAlerts() {
+    fetch("/get_alerts")
+        .then(res => res.json())
+        .then(data => {
+            const container = document.getElementById("alerts");
+            container.innerHTML = "";
+
+            data.forEach(alert => {
+                const card = document.createElement("div");
+                card.className = "card";
+
+                card.innerHTML = `
+                    <h3>🚨 Accident Detected</h3>
+                    <div class="info"><b>Camera:</b> ${alert.location}</div>
+                    <div class="info"><b>Time:</b> ${alert.time}</div>
+                    <div class="info">
+                        <b>Status:</b>
+                        ${alert.status === "NEW"
+                            ? "<span style='color:#f87171'>NEW</span>"
+                            : "<span class='taken'>TAKEN</span>"
+                        }
+                    </div>
+
+                    ${alert.status === "NEW"
+                        ? `<button class="btn"
+                             onclick="takeAndNavigate('${alert.id}', '${alert.location}')">
+                             TAKE & NAVIGATE
+                           </button>`
+                        : ""
+                    }
+                `;
+                container.appendChild(card);
+            });
+        });
+}
+
+function takeAndNavigate(id, cameraName) {
+    fetch(`/take_alert/${id}`, { method: "POST" })
+        .then(() => {
+            const accidentLoc = cameraCoords[cameraName];
+
+            if (!accidentLoc) {
+                alert("❌ Location not mapped for this camera");
+                return;
+            }
+
+            const mapUrl =
+                `https://www.google.com/maps/dir/?api=1` +
+                `&origin=${ambulanceLoc}` +
+                `&destination=${accidentLoc}` +
+                `&travelmode=driving`;
+
+            window.open(mapUrl, "_blank");
+            loadAlerts();
+        });
+}
+
+setInterval(loadAlerts, 2000);
+loadAlerts();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 1
+names: ['Accident']
+
+roboflow:
+  workspace: project-suraa
+  project: accident-detection-model-j7dom
+  version: 1
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/project-suraa/accident-detection-model-j7dom/dataset/1

@@ -1,0 +1,32 @@
+#ENVIRONMENT SETUP DOWNLOAD
+
+python -m venv venv
+venv\Scripts\activate    # For Windows
+# OR
+source venv/bin/activate # For macOS/Linux
+
+#YOLO SETUP DOWNLOAD
+
+pip install ultralytics opencv-python
+pip install numpy pandas tqdm
+
+#SERVER SETUP DOWNLOAD
+
+pip install flask flask-socketio python-socketio eventlet requests werkzeug
+pip install flask flask-socketio ultralytics opencv-python requests
+
+#TO FINALLY GET THE OUTPUT
+
+#run this in java or try python first terminal
+venv\Scripts\activate 
+python server.py
+
+#after server runs open this link in browser
+http://127.0.0.1:5000
+
+#run below code in powershell #"venv\Scripts\activate " <-without this environment setup 
+python main.py
+
+#if u want to try different loccation use below code in index.html and change coordinates according to your location
+const ambulanceLoc = "11.081509, 76.998339";
+const accidentLoc = "11.087373, 77.007125"; 
